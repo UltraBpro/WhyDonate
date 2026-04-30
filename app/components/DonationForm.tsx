@@ -40,7 +40,7 @@ export default function DonationForm({ onSuccess }: DonationFormProps) {
         return;
       }
 
-      setSuccessMessage(`Cảm ơn ${name}! Đã nhận được ${amount} từ bạn.`);
+      setSuccessMessage(`Thank you ${name}! We received ${amount} from you.`);
       setName('');
       setMessage('');
       setAmount('');
@@ -52,7 +52,7 @@ export default function DonationForm({ onSuccess }: DonationFormProps) {
       // Clear success message after 3 seconds
       setTimeout(() => setSuccessMessage(''), 3000);
     } catch (error) {
-      setErrors(['Lỗi kết nối, vui lòng thử lại']);
+      setErrors(['Connection error, please try again']);
     } finally {
       setLoading(false);
     }
@@ -60,7 +60,7 @@ export default function DonationForm({ onSuccess }: DonationFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-md mx-auto p-6 bg-white rounded-lg shadow-lg">
-      <h2 className="text-2xl font-bold mb-6 text-gray-800">Biết gõ chữ không?</h2>
+      <h2 className="text-2xl font-bold mb-6 text-gray-800">Support Us</h2>
 
       {errors.length > 0 && (
         <div className="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded">
@@ -78,14 +78,14 @@ export default function DonationForm({ onSuccess }: DonationFormProps) {
 
       <div className="mb-4">
         <label htmlFor="name" className="block text-gray-700 text-sm font-bold mb-2">
-          Tên của bạn
+          Your Name
         </label>
         <input
           id="name"
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Nhập tên..."
+          placeholder="Enter your name..."
           disabled={loading}
           className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 placeholder-gray-500 disabled:bg-gray-100 disabled:text-gray-900 disabled:placeholder-gray-500 disabled:opacity-100"
         />
@@ -93,13 +93,13 @@ export default function DonationForm({ onSuccess }: DonationFormProps) {
 
       <div className="mb-4">
         <label htmlFor="message" className="block text-gray-700 text-sm font-bold mb-2">
-          Lời nhắn (tùy chọn)
+          Message
         </label>
         <textarea
           id="message"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Gửi lời nhắn của bạn..."
+          placeholder="Send your message..."
           disabled={loading}
           rows={4}
           className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 placeholder-gray-500 disabled:bg-gray-100 disabled:text-gray-900 disabled:placeholder-gray-500 disabled:opacity-100"
@@ -108,10 +108,10 @@ export default function DonationForm({ onSuccess }: DonationFormProps) {
 
       <div className="mb-6">
         <label htmlFor="amount" className="block text-gray-700 text-sm font-bold mb-2">
-          Số tiền
+          Amount
         </label>
         <div className="flex items-center">
-          <span className="text-gray-700 mr-2">₫</span>
+          <span className="text-gray-700 mr-2">$</span>
           <input
             id="amount"
             type="number"
@@ -131,7 +131,7 @@ export default function DonationForm({ onSuccess }: DonationFormProps) {
         disabled={loading}
         className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-bold py-3 px-4 rounded-lg transition-colors"
       >
-        {loading ? 'Đang gửi...' : 'Gửi hỗ trợ'}
+        {loading ? 'Sending...' : 'Send Support'}
       </button>
     </form>
   );

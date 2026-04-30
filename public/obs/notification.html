@@ -23,10 +23,10 @@
     <div class="avatar">❤</div>
     <div class="body">
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <div class="name" id="name">Người ủng hộ</div>
-        <div class="amount" id="amount">₫0</div>
+        <div class="name" id="name">Supporter</div>
+        <div class="amount" id="amount">$0</div>
       </div>
-      <div class="msg" id="message">Lời nhắn</div>
+      <div class="msg" id="message">Message</div>
     </div>
   </div>
 
@@ -54,9 +54,9 @@
     }
 
     function showNotification(d){
-      nameEl.textContent = d.name || 'Người ủng hộ';
+      nameEl.textContent = d.name || 'Supporter';
       msgEl.textContent = d.message || '';
-      amountEl.textContent = d.amount > 0 ? '₫' + Number(d.amount).toLocaleString('vi-VN') : '₫0';
+      amountEl.textContent = d.amount > 0 ? '$' + Number(d.amount).toLocaleString('en-US') : '$0';
 
       notif.classList.remove('show');
       notif.style.opacity = '0';
@@ -64,11 +64,11 @@
       notif.classList.add('show');
       notif.style.pointerEvents = 'auto';
 
-      // Auto hide after 4 seconds
+      // Auto hide after 6 seconds
       setTimeout(()=>{
         notif.style.animation = 'slideOut 0.4s forwards';
         setTimeout(()=>{ notif.classList.remove('show'); notif.style.animation=''; notif.style.pointerEvents='none'; },400);
-      },4000);
+      },6000);
 
       // Optional: play sound if you provide notification.mp3 in same folder
       const audio = new Audio('notification.mp3');

@@ -16,7 +16,7 @@ export default function Home() {
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold text-gray-800 mb-2">
             <ShinyText 
-              text=" WhyDonate "
+              text="✨ Why donate"
               color="#059669"
               shineColor="#ffffff"
               speed={2}
@@ -25,7 +25,6 @@ export default function Home() {
             />
           </h1>
           <p className="text-gray-600 text-lg">
-            
           </p>
         </div>
 

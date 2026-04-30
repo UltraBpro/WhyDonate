@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "WhyDonate",
-  description: "Chia sẻ lời cảm ơn và hỗ trợ của bạn cho dự án của chúng tôi",
+  title: "WhyDonate - Support Us",
+  description: "Share your gratitude and support for our project",
 };
 
 export default function RootLayout({

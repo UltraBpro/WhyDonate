@@ -40,7 +40,7 @@ export default function DonationStream() {
 
   return (
     <div className="w-full max-w-2xl mx-auto p-6">
-      <h2 className="text-2xl font-bold mb-6 text-gray-800">Gần đây</h2>
+      <h2 className="text-2xl font-bold mb-6 text-gray-800">Recently</h2>
       
       {error && (
         <div className="mb-4 p-4 bg-yellow-100 border border-yellow-400 text-yellow-700 rounded">
@@ -50,7 +50,7 @@ export default function DonationStream() {
 
       {donations.length === 0 ? (
         <div className="text-center text-gray-500 py-8">
-          Hãy là người đầu tiên!
+          No one yet. Be the first!
         </div>
       ) : (
         <div className="space-y-4">
@@ -63,13 +63,13 @@ export default function DonationStream() {
                 <div>
                   <h3 className="font-bold text-gray-800">{donation.name}</h3>
                   <p className="text-xs text-gray-500">
-                    {new Date(donation.timestamp).toLocaleString('vi-VN')}
+                    {new Date(donation.timestamp).toLocaleString('en-US')}
                   </p>
                 </div>
                 {donation.amount > 0 && (
                   <div className="text-right">
                     <span className="inline-block px-3 py-1 bg-green-100 text-green-800 rounded-full font-semibold">
-                      ₫{donation.amount.toLocaleString('vi-VN')}
+                      ${donation.amount.toLocaleString('en-US')}
                     </span>
                   </div>
                 )}

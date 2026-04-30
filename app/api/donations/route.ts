@@ -42,19 +42,19 @@ function validateDonation(name: string, message: string, amount: number) {
   const errors: string[] = [];
 
   if (!name || name.trim().length === 0) {
-    errors.push('Tên không được để trống');
+    errors.push('Name cannot be empty');
   } else if (name.length > 50) {
-    errors.push('Tên không vượt quá 50 ký tự');
+    errors.push('Name must not exceed 50 characters');
   }
 
   // Message is optional - only validate length if provided
   if (message && message.length > 500) {
-    errors.push('Lời nhắn không vượt quá 500 ký tự');
+    errors.push('Message must not exceed 500 characters');
   }
 
   // Amount is required and must be > 0
   if (typeof amount !== 'number' || amount <= 0 || amount > 1000000) {
-    errors.push('Số tiền phải từ 1 đến 1,000,000');
+    errors.push('Amount must be between 1 and 1,000,000');
   }
 
   return errors;
@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
     // Check rate limit
     if (!checkRateLimit(ip)) {
       return NextResponse.json(
-        { success: false, error: 'Quá nhiều yêu cầu. Vui lòng thử lại sau 1 phút.' },
+        { success: false, error: 'Too many requests. Please try again in 1 minute.' },
         { status: 429 }
       );
     }
@@ -126,7 +126,7 @@ export async function POST(request: NextRequest) {
     );
   } catch (error) {
     return NextResponse.json(
-      { success: false, error: 'Có lỗi xảy ra' },
+      { success: false, error: 'An error occurred' },
       { status: 500 }
     );
   }
