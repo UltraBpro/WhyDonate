@@ -9,11 +9,33 @@ const donations: Array<{
   timestamp: number;
 }> = [];
 
+// Rate limiting: track IP addresses and request times
+const ipRequestTimes: Map<string, number[]> = new Map();
+const RATE_LIMIT_REQUESTS = 5; // Max 5 requests
+const RATE_LIMIT_WINDOW = 60000; // Per 60 seconds
+
 // Type for SSE sender functions
 type SSESender = (data: string) => void;
 
 // Store client response writers for SSE
 const clients: Set<SSESender> = new Set();
+
+// Rate limiting function
+function checkRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const requests = ipRequestTimes.get(ip) || [];
+  
+  // Remove old requests outside the time window
+  const recentRequests = requests.filter(time => now - time < RATE_LIMIT_WINDOW);
+  
+  if (recentRequests.length >= RATE_LIMIT_REQUESTS) {
+    return false; // Rate limit exceeded
+  }
+  
+  recentRequests.push(now);
+  ipRequestTimes.set(ip, recentRequests);
+  return true;
+}
 
 // Validation function
 function validateDonation(name: string, message: string, amount: number) {
@@ -41,6 +63,19 @@ function validateDonation(name: string, message: string, amount: number) {
 // POST - Submit a new donation
 export async function POST(request: NextRequest) {
   try {
+    // Get client IP for rate limiting
+    const ip = request.headers.get('x-forwarded-for') || 
+               request.headers.get('x-real-ip') || 
+               'unknown';
+    
+    // Check rate limit
+    if (!checkRateLimit(ip)) {
+      return NextResponse.json(
+        { success: false, error: 'Quá nhiều yêu cầu. Vui lòng thử lại sau 1 phút.' },
+        { status: 429 }
+      );
+    }
+
     const body = await request.json();
     const { name, message, amount } = body;
 

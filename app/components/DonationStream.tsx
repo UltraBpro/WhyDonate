@@ -40,7 +40,7 @@ export default function DonationStream() {
 
   return (
     <div className="w-full max-w-2xl mx-auto p-6">
-      <h2 className="text-2xl font-bold mb-6 text-gray-800">Những lời cảm ơn gần đây</h2>
+      <h2 className="text-2xl font-bold mb-6 text-gray-800">Gần đây</h2>
       
       {error && (
         <div className="mb-4 p-4 bg-yellow-100 border border-yellow-400 text-yellow-700 rounded">
@@ -50,7 +50,7 @@ export default function DonationStream() {
 
       {donations.length === 0 ? (
         <div className="text-center text-gray-500 py-8">
-          Chưa có lời cảm ơn nào. Hãy là người đầu tiên!
+          Hãy là người đầu tiên!
         </div>
       ) : (
         <div className="space-y-4">

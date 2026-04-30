@@ -60,7 +60,7 @@ export default function DonationForm({ onSuccess }: DonationFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-md mx-auto p-6 bg-white rounded-lg shadow-lg">
-      <h2 className="text-2xl font-bold mb-6 text-gray-800">Hỗ trợ chúng tôi</h2>
+      <h2 className="text-2xl font-bold mb-6 text-gray-800">Biết gõ chữ không?</h2>
 
       {errors.length > 0 && (
         <div className="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded">
