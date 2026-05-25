@@ -70,10 +70,55 @@
         setTimeout(()=>{ notif.classList.remove('show'); notif.style.animation=''; notif.style.pointerEvents='none'; },400);
       },6000);
 
-      // Optional: play sound if you provide notification.mp3 in same folder
-      const audio = new Audio('notification.mp3');
-      audio.volume = 0.6;
-      audio.play().catch(()=>{});
+      // Play local notification.mp3 first, then speak message via server-side TTS proxy
+      const mp3 = new Audio('notification.mp3');
+      mp3.volume = 0.8;
+
+      let spoken = false;
+
+      async function speakMessage(text) {
+        if (!text) {
+          console.log('No message to speak');
+          return;
+        }
+        try {
+          const resp = await fetch('/api/tts?text=' + encodeURIComponent(text) + '&lang=vi');
+          if (!resp.ok) throw new Error('TTS proxy responded ' + resp.status);
+          const blob = await resp.blob();
+          const url = URL.createObjectURL(blob);
+          const a = new Audio(url);
+          a.volume = 0.95;
+          await a.play();
+          console.log('Spoken via TTS proxy');
+          URL.revokeObjectURL(url);
+        } catch (err) {
+          console.warn('TTS proxy failed, falling back to speechSynthesis', err);
+          if ('speechSynthesis' in window) {
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'vi-VN';
+            window.speechSynthesis.speak(u);
+          }
+        }
+      }
+
+      function startTTSIfNotSpoken() {
+        if (spoken) return;
+        spoken = true;
+        const text = (d.message || '').trim();
+        speakMessage(text);
+      }
+
+      mp3.play().then(() => {
+        console.log('notification.mp3 played, will speak after it ends');
+        mp3.addEventListener('ended', () => startTTSIfNotSpoken());
+        mp3.addEventListener('error', (e) => { console.warn('mp3 error', e); startTTSIfNotSpoken(); });
+      }).catch((err) => {
+        console.warn('mp3 playback failed or blocked, fallback to TTS', err);
+        startTTSIfNotSpoken();
+      });
+
+      // Safety timeout: if mp3 doesn't start within 2s, fallback to TTS
+      setTimeout(() => { if (!spoken && mp3.paused) startTTSIfNotSpoken(); }, 2000);
     }
 
     // Start polling every 1.5s
