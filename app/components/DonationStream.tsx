@@ -25,7 +25,7 @@ export default function DonationStream() {
         }
       } catch (err) {
         console.error('Error fetching donations:', err);
-        setError('Lỗi kết nối');
+        setError('Connection error');
       }
     };
 
@@ -75,7 +75,7 @@ export default function DonationStream() {
                 )}
               </div>
               <p className="text-gray-700 leading-relaxed">
-                "{donation.message}"
+                &quot;{donation.message}&quot;
               </p>
             </div>
           ))}

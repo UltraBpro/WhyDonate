@@ -36,7 +36,7 @@ export default function DonationForm({ onSuccess }: DonationFormProps) {
       const data = await response.json();
 
       if (!response.ok) {
-        setErrors(data.errors || ['Có lỗi xảy ra']);
+        setErrors(data.errors || ['An error occurred']);
         return;
       }
 
