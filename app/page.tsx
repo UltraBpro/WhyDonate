@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import DonationForm from './components/DonationForm';
-import DonationStream from './components/DonationStream';
+import DonationForm from './components/donate/DonationForm';
+import DonationList from './components/donate/DonationList';
+import { useDonations } from './components/donate/useDonations';
 import ShinyText from './components/ShinyText';
 import MagicRings from './components/MagicRings';
 import TomTab from './components/TomTab';
@@ -10,7 +11,7 @@ import TomTab from './components/TomTab';
 type ActiveTab = 'donate' | 'tom';
 
 export default function Home() {
-  const [refreshKey, setRefreshKey] = useState(0);
+  const { donations, error, refresh } = useDonations();
   const [activeTab, setActiveTab] = useState<ActiveTab>('donate');
 
   return (
@@ -76,15 +77,13 @@ export default function Home() {
 
               {/* Form Content */}
               <div className="relative z-10">
-                <DonationForm
-                  onSuccess={() => setRefreshKey((prev) => prev + 1)}
-                />
+                <DonationForm onSuccess={refresh} />
               </div>
             </div>
 
             {/* Stream Section */}
             <div className="bg-white/70 backdrop-blur rounded-2xl shadow-xl shadow-blue-100 border border-white/70">
-              <DonationStream key={refreshKey} />
+              <DonationList donations={donations} error={error} />
             </div>
           </div>
         ) : (

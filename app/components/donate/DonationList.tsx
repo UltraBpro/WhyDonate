@@ -1,43 +1,12 @@
-'use client';
+import { formatAmount, type Donation } from '@/lib/donations';
 
-import { useEffect, useState } from 'react';
-
-interface Donation {
-  id: string;
-  name: string;
-  message: string;
-  amount: number;
-  timestamp: number;
-}
-
-export default function DonationStream() {
-  const [donations, setDonations] = useState<Donation[]>([]);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    const fetchDonations = async () => {
-      try {
-        const response = await fetch('/api/donations');
-        if (response.ok && response.headers.get('content-type')?.includes('application/json')) {
-          const data = await response.json();
-          setDonations(Array.isArray(data) ? data : []);
-          setError('');
-        }
-      } catch (err) {
-        console.error('Error fetching donations:', err);
-        setError('Connection error');
-      }
-    };
-
-    // Fetch immediately
-    fetchDonations();
-
-    // Poll for new donations every 2 seconds
-    const interval = setInterval(fetchDonations, 2000);
-
-    return () => clearInterval(interval);
-  }, []);
-
+export default function DonationList({
+  donations,
+  error,
+}: {
+  donations: Donation[];
+  error: string;
+}) {
   return (
     <div className="w-full max-w-2xl mx-auto p-6">
       <h2 className="text-2xl font-bold mb-6 text-gray-800">Recently</h2>
@@ -69,7 +38,7 @@ export default function DonationStream() {
                 {donation.amount > 0 && (
                   <div className="text-right">
                     <span className="inline-block px-3 py-1 bg-green-100 text-green-800 rounded-full font-semibold">
-                      ${donation.amount.toLocaleString('en-US')}
+                      {formatAmount(donation.amount)}
                     </span>
                   </div>
                 )}

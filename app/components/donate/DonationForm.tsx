@@ -51,7 +51,7 @@ export default function DonationForm({ onSuccess }: DonationFormProps) {
 
       // Clear success message after 3 seconds
       setTimeout(() => setSuccessMessage(''), 3000);
-    } catch (error) {
+    } catch {
       setErrors(['Connection error, please try again']);
     } finally {
       setLoading(false);
