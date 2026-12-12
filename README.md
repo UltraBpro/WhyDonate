@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# WhyDonate
 
-## Getting Started
+A joke donation page plus an OBS overlay. There are no payments: a "donation" is just a name, an amount and an optional message that shows up on the overlay and is read aloud.
 
-First, run the development server:
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000
+npm test        # Vitest
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`npm run lint` and `npm run build` should also pass.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tom pictures
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Drop png, jpg, jpeg, gif or webp files into `public/tom/`. The list is read at build time, so adding pictures needs a redeploy.
 
-## Learn More
+## OBS
 
-To learn more about Next.js, take a look at the following resources:
+Add a Browser Source in OBS pointed at `https://<site>/obs`. The old `/obs/notification.html` link still works (it redirects to `/obs`).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Voice
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Messages are read in Vietnamese with the Edge neural voice `vi-VN-HoaiMyNeural`. If that fails, the server falls back to Google Translate, and then to the browser's own `speechSynthesis` voice. Set `TTS_SKIP_EDGE=1` to skip the Edge voice (for testing only).
 
-## Deploy on Vercel
+## Limits
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Donations live in server memory (the latest 100 are kept) and can vanish on a cold start or redeploy.
+- 5 donations per minute per IP; name up to 50 characters, message up to 500, amount 1 to 1,000,000.

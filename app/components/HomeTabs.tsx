@@ -4,8 +4,8 @@ import { useState } from 'react';
 import DonationForm from './donate/DonationForm';
 import DonationList from './donate/DonationList';
 import { useDonations } from './donate/useDonations';
-import ShinyText from './ShinyText';
-import MagicRings from './MagicRings';
+import ShinyText from './effects/ShinyText';
+import MagicRings from './effects/MagicRings';
 import TomTab from './tom/TomTab';
 import type { TomImage } from '@/lib/tom-images';
 
