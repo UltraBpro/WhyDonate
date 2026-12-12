@@ -45,8 +45,8 @@ export async function synthesizeWithFallback(
   text: string,
   providers: TtsProvider[],
   timeoutMs = PROVIDER_TIMEOUT_MS,
-): Promise<{ audio: Uint8Array; provider: string }> {
-  const errors: string[] = [];
+): Promise<{ audio: Uint8Array; provider: string; failures: { provider: string; error: string }[] }> {
+  const failures: { provider: string; error: string }[] = [];
   for (const provider of providers) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(new Error('timeout')), timeoutMs);
@@ -56,15 +56,15 @@ export async function synthesizeWithFallback(
     try {
       const audio = await Promise.race([provider.synthesize(text, controller.signal), aborted]);
       if (!audio || audio.length === 0) throw new Error('empty audio');
-      return { audio, provider: provider.name };
+      return { audio, provider: provider.name, failures };
     } catch (err) {
-      errors.push(`${provider.name}: ${err instanceof Error ? err.message : String(err)}`);
+      failures.push({ provider: provider.name, error: err instanceof Error ? err.message : String(err) });
     } finally {
       clearTimeout(timer);
       controller.abort(); // release anything the provider still holds
     }
   }
-  throw new Error(`All TTS providers failed (${errors.join('; ')})`);
+  throw new Error(`All TTS providers failed (${failures.map((f) => `${f.provider}: ${f.error}`).join('; ')})`);
 }
 
 export const edgeProvider: TtsProvider = {

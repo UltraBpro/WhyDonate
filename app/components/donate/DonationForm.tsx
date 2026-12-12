@@ -118,7 +118,7 @@ export default function DonationForm({ onSuccess }: DonationFormProps) {
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             placeholder="0"
-            min="0"
+            min="1"
             max="1000000"
             disabled={loading}
             className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 placeholder-gray-500 disabled:bg-gray-100 disabled:text-gray-900 disabled:placeholder-gray-500 disabled:opacity-100"

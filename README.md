@@ -20,6 +20,8 @@ Drop png, jpg, jpeg, gif or webp files into `public/tom/`. The list is read at b
 
 Add a Browser Source in OBS pointed at `https://<site>/obs`. The old `/obs/notification.html` link still works (it redirects to `/obs`).
 
+`/obs` does not announce donations that existed before it was opened, so reloading the OBS source never replays an old alert.
+
 ## Voice
 
 Messages are read in Vietnamese with the Edge neural voice `vi-VN-HoaiMyNeural`. If that fails, the server falls back to Google Translate, and then to the browser's own `speechSynthesis` voice. Set `TTS_SKIP_EDGE=1` to skip the Edge voice (for testing only).

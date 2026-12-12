@@ -3,6 +3,8 @@ import { cleanSpeechText, edgeProvider, googleProvider, synthesizeWithFallback }
 
 // msedge-tts needs Node (WebSocket via `ws`).
 export const runtime = 'nodejs';
+// Worst case is 8 s Edge + 8 s Google.
+export const maxDuration = 30;
 
 // GET /api/tts?text=...  ->  audio/mpeg (Vietnamese). Edge neural voice first, Google Translate second.
 export async function GET(request: NextRequest) {
@@ -13,7 +15,10 @@ export async function GET(request: NextRequest) {
 
   const providers = process.env.TTS_SKIP_EDGE === '1' ? [googleProvider] : [edgeProvider, googleProvider];
   try {
-    const { audio, provider } = await synthesizeWithFallback(text, providers);
+    const { audio, provider, failures } = await synthesizeWithFallback(text, providers);
+    if (failures.length > 0) {
+      console.warn(`[tts] ${provider} used after failures`, failures);
+    }
     return new NextResponse(Buffer.from(audio), {
       status: 200,
       headers: {
@@ -22,7 +27,8 @@ export async function GET(request: NextRequest) {
         'Cache-Control': 'no-store',
       },
     });
-  } catch {
+  } catch (err) {
+    console.error('[tts] all providers failed', err);
     return NextResponse.json({ success: false, error: 'TTS unavailable' }, { status: 502 });
   }
 }

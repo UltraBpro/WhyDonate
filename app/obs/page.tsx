@@ -28,11 +28,14 @@ function playAudio(audio: HTMLAudioElement, maxMs: number, startMs?: number): Pr
       audio.pause();
       resolve(ok);
     };
+    // `paused` turns false as soon as play() is called, so track real playback instead.
+    let started = false;
+    audio.addEventListener('playing', () => { started = true; }, { once: true });
     audio.addEventListener('ended', () => finish(true), { once: true });
     audio.addEventListener('error', () => finish(false), { once: true });
     timers.push(setTimeout(() => finish(true), maxMs));
     if (startMs !== undefined) {
-      timers.push(setTimeout(() => audio.paused && finish(false), startMs));
+      timers.push(setTimeout(() => { if (!started) finish(false); }, startMs));
     }
     audio.play().catch(() => finish(false));
   });

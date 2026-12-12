@@ -31,6 +31,7 @@ describe('synthesizeWithFallback', () => {
       { name: 'google', synthesize: async () => new Uint8Array([1]) },
     ]);
     expect(r.provider).toBe('google');
+    expect(r.failures.map((f) => f.provider)).toEqual(['edge']);
   });
   test('treats timeout as failure', async () => {
     const r = await synthesizeWithFallback('hi', [
@@ -38,6 +39,15 @@ describe('synthesizeWithFallback', () => {
       { name: 'google', synthesize: async () => new Uint8Array([1]) },
     ], 20);
     expect(r.provider).toBe('google');
+    expect(r.failures.map((f) => f.provider)).toEqual(['edge']);
+  });
+  test('failures is empty when the first provider succeeds', async () => {
+    const r = await synthesizeWithFallback('hi', [
+      { name: 'edge', synthesize: async () => new Uint8Array([1]) },
+      { name: 'google', synthesize: async () => new Uint8Array([2]) },
+    ]);
+    expect(r.provider).toBe('edge');
+    expect(r.failures).toEqual([]);
   });
   test('treats empty audio as failure', async () => {
     await expect(
