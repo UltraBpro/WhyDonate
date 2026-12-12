@@ -1,12 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
-
-type ImageOption = {
-  src: string;
-  label: string;
-};
+import type { TomImage } from '@/lib/tom-images';
 
 function getRandomIndex(currentIndex: number, imageCount: number) {
   if (imageCount <= 1) return 0;
@@ -19,53 +15,10 @@ function getRandomIndex(currentIndex: number, imageCount: number) {
   return nextIndex;
 }
 
-export default function TomTab() {
-  const [images, setImages] = useState<ImageOption[]>([]);
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    let isMounted = true;
-
-    const loadImages = async () => {
-      try {
-        setLoading(true);
-        setError('');
-
-        const response = await fetch('/api/tom-images');
-        if (!response.ok) {
-          throw new Error('Failed to load images');
-        }
-
-        const data = (await response.json()) as ImageOption[];
-        if (!isMounted) return;
-
-        setImages(Array.isArray(data) ? data : []);
-        setSelectedIndex((currentIndex) => {
-          const imageCount = Array.isArray(data) ? data.length : 0;
-          return imageCount > 0
-            ? Math.floor(Math.random() * imageCount)
-            : currentIndex;
-        });
-      } catch {
-        if (!isMounted) return;
-
-        setError('Could not read the /tom folder');
-        setImages([]);
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    loadImages();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+export default function TomTab({ images }: { images: TomImage[] }) {
+  const [selectedIndex, setSelectedIndex] = useState(() =>
+    images.length > 0 ? Math.floor(Math.random() * images.length) : 0
+  );
 
   const selectedImage = images[selectedIndex];
 
@@ -101,21 +54,19 @@ export default function TomTab() {
           </p>
         </div>
 
-        <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] items-center">
+        <div className="grid gap-8 grid-cols-[minmax(0,1fr)] lg:grid-cols-[24rem_minmax(0,1fr)] items-center">
           <div className="flex items-center justify-center rounded-3xl bg-gradient-to-br from-blue-50 via-white to-slate-50 border border-blue-100 min-h-[320px] p-8">
-            <div className="w-full max-w-sm aspect-square rounded-3xl bg-white shadow-lg shadow-blue-100 border border-slate-100 flex items-center justify-center p-10">
-              {loading ? (
-                <p className="text-slate-500">Loading image list...</p>
-              ) : selectedImage ? (
+            <div className="relative w-full max-w-80 aspect-square shrink-0 rounded-3xl bg-white shadow-lg shadow-blue-100 border border-slate-100">
+              {selectedImage ? (
                 <Image
                   src={selectedImage.src}
                   alt={selectedImage.label}
-                  width={320}
-                  height={320}
-                  className="max-h-full max-w-full object-contain"
+                  fill
+                  sizes="320px"
+                  className="object-contain p-10"
                 />
               ) : (
-                <p className="text-slate-500 text-center">
+                <p className="absolute inset-0 flex items-center justify-center p-10 text-slate-500 text-center">
                   No images found in the /tom folder.
                 </p>
               )}
@@ -123,15 +74,12 @@ export default function TomTab() {
           </div>
 
           <div className="space-y-5">
-            {error && (
-              <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
-                {error}
-              </div>
-            )}
-
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
               <p className="text-sm text-slate-500 mb-1">Current image</p>
-              <p className="text-lg font-semibold text-slate-900">
+              <p
+                className="text-lg font-semibold text-slate-900 truncate"
+                title={selectedImage?.label}
+              >
                 {selectedImage?.label || 'Not selected'}
               </p>
             </div>
@@ -143,7 +91,7 @@ export default function TomTab() {
                   getRandomIndex(currentIndex, images.length)
                 )
               }
-              disabled={loading || images.length === 0}
+              disabled={images.length === 0}
               className="w-full rounded-2xl bg-blue-600 px-5 py-3.5 text-white font-semibold shadow-lg shadow-blue-200 transition-transform duration-200 hover:-translate-y-0.5 hover:bg-blue-700"
             >
               Random another image
@@ -154,7 +102,7 @@ export default function TomTab() {
               onClick={() => {
                 void handleDownload();
               }}
-              disabled={loading || images.length === 0}
+              disabled={images.length === 0}
               className="w-full rounded-2xl bg-emerald-600 px-5 py-3.5 text-white font-semibold shadow-lg shadow-emerald-200 transition-transform duration-200 hover:-translate-y-0.5 hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
             >
               Download image
